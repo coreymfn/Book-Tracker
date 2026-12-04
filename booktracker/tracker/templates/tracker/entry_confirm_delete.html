@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Remove book{% endblock %}
+{% block content %}
+<h1>Remove "{{ entry.book.title }}" from your library?</h1>
+<p>This clears your chapter, link and groups for this book. The book itself and any review you posted stay on Community. You can add it back any time.</p>
+<form method="post">{% csrf_token %}
+  <button class="btn red">Remove from library</button>
+  <a href="{% url 'entry_edit' entry.pk %}" style="margin-left:12px">Keep it</a>
+</form>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load tracker_extras %}
+{% block title %}My groups{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>My groups</h1>
+  <a class="btn alt" href="{% url 'library' %}">Back to library</a>
+</div>
+<p class="muted">Name your groups anything you like. A book can be in more than one group. Add books to a group from each book's Edit page.</p>
+
+<form method="post" class="search" style="margin:16px 0 24px">{% csrf_token %}
+  <input name="name" maxlength="60" placeholder="New group name" aria-label="New group name" required>
+  <button class="btn">Create group</button>
+</form>
+
+<div class="list">
+  {% for g in groups %}
+  <div class="grouprow c{{ g.name|hue }}">
+    <span class="dot"></span>
+    <form method="post" action="{% url 'group_rename' g.pk %}" class="search">{% csrf_token %}
+      <input name="name" value="{{ g.name }}" maxlength="60" aria-label="Group name">
+      <button class="mini">Rename</button>
+    </form>
+    <a href="{% url 'library' %}?group={{ g.pk }}">{{ g.n }} book{{ g.n|pluralize }}</a>
+    <form method="post" action="{% url 'group_delete' g.pk %}" class="push" onsubmit="return confirm('Delete this group? Your books stay in your library.')">{% csrf_token %}
+      <button class="mini red">Delete group</button>
+    </form>
+  </div>
+  {% empty %}
+  <p class="empty" style="padding:20px 16px">No groups yet. Create one above.</p>
+  {% endfor %}
+</div>
+{% endblock %}
