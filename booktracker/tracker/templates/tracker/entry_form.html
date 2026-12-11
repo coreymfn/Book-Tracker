@@ -1,0 +1,107 @@
+{% extends "base.html" %}{% load tracker_extras %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ heading }}</h1>
+  {% if entry %}<a class="btn alt" href="{% url 'book_detail' entry.book.pk %}">See on Community</a>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="entryform {% if entry %}c{{ entry.book.title|hue }}{% endif %}">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="efwrap">
+
+    <aside class="efcover">
+      <div class="cover {% if entry %}c{{ entry.book.title|hue }}{% endif %}" id="coverBox">
+        {% if entry.book.cover %}<img src="{{ entry.book.cover.url }}" alt="">{% elif entry %}{{ entry.book.title|first }}{% else %}+{% endif %}
+      </div>
+      {% if form.can_edit_book %}
+        <label class="filebtn" for="coverInput">Choose cover image</label>
+        <input type="file" name="cover" id="coverInput" accept="image/*" hidden>
+        {% if entry.book.cover %}<label class="toggle small"><input type="checkbox" name="cover-clear"><span>Remove this cover</span></label>{% endif %}
+        {{ form.cover.errors }}
+      {% elif entry.book.created_by %}
+        <p class="muted">Cover and title from {% include "tracker/_user.html" with u=entry.book.created_by %}. They can't be changed here.</p>
+      {% else %}
+        <p class="muted">The cover and title can't be changed here.</p>
+      {% endif %}
+    </aside>
+
+    <div>
+      <section class="fsec">
+        <h2>The book</h2>
+        {% if form.can_edit_book %}
+          {% include "tracker/_field.html" with field=form.title %}
+        {% else %}
+          <div class="field"><label>Title</label><div class="locked">{{ entry.book.title }}</div></div>
+        {% endif %}
+        <div class="two">
+          {% include "tracker/_field.html" with field=form.current_chapter %}
+          {% include "tracker/_field.html" with field=form.total_chapters %}
+        </div>
+      </section>
+
+      <section class="fsec">
+        <h2>Groups</h2>
+        <div class="pills">
+          {% for g in form.groups %}<label class="pill">{{ g.tag }}<span>{{ g.choice_label }}</span></label>
+          {% empty %}<span class="muted">You don't have any groups yet. Make one below.</span>{% endfor %}
+        </div>
+        <div style="margin-top:14px">{% include "tracker/_field.html" with field=form.new_group %}</div>
+      </section>
+
+      <section class="fsec">
+        <h2>Your rating</h2>
+        {% include "tracker/_starpick.html" with field=form.rating allow_clear=True %}
+        <div style="margin-top:14px">{% include "tracker/_field.html" with field=form.review %}</div>
+        <p class="muted">Ratings and reviews are public on the book's Community page.</p>
+      </section>
+
+      <section class="fsec">
+        <h2>Where you read it</h2>
+        {% include "tracker/_field.html" with field=form.url %}
+        <label class="toggle">{{ form.is_public }}<span>{{ form.is_public.label }}</span></label>
+      </section>
+
+      <div class="formactions">
+        <button class="btn">Save book</button>
+        <a href="{% url 'library' %}">Cancel</a>
+        {% if entry %}<a class="btn red push" href="{% url 'entry_delete' entry.pk %}">Remove from library</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if form.can_edit_book %}
+<script>
+document.getElementById('coverInput').addEventListener('change', function (e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var box = document.getElementById('coverBox');
+  box.textContent = '';
+  var img = document.createElement('img');
+  img.src = URL.createObjectURL(f);
+  img.alt = '';
+  box.appendChild(img);
+});
+</script>
+{% endif %}
+<script>
+(function () {
+  var cur = document.getElementById('id_current_chapter');
+  var tot = document.getElementById('id_total_chapters');
+  if (!cur || !tot) return;
+  function sync() {
+    var t = parseInt(tot.value, 10);
+    if (t > 0) {
+      cur.max = t;
+      if (parseInt(cur.value, 10) > t) cur.value = t;
+    } else {
+      cur.removeAttribute('max');
+    }
+  }
+  tot.addEventListener('input', sync);
+  cur.addEventListener('input', sync);
+  sync();
+})();
+</script>
+{% endblock %}
