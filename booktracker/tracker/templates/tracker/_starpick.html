@@ -1,7 +1,0 @@
-<div class="starpick" role="radiogroup" aria-label="Rating">
-  <div class="starset">
-    {% for i in "54321" %}<input type="radio" name="{{ field.html_name }}" id="{{ field.auto_id }}_{{ i }}" value="{{ i }}"{% if field.value|stringformat:"s" == i %} checked{% endif %}><label for="{{ field.auto_id }}_{{ i }}" title="{{ i }} star{{ i|pluralize }}">★<span class="sr">{{ i }} star{{ i|pluralize }}</span></label>{% endfor %}
-  </div>
-  {% if allow_clear %}<label class="norating"><input type="radio" name="{{ field.html_name }}" value=""{% if not field.value %} checked{% endif %}> No rating</label>{% endif %}
-</div>
-{{ field.errors }}

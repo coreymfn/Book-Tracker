@@ -1,1 +1,0 @@
-<a class="uchip" href="{% url 'profile' u.username %}"><span class="av">{% if u.profile.avatar %}<img src="{{ u.profile.avatar.url }}" alt="">{% else %}{{ u.username|first|upper }}{% endif %}</span><span>{{ u.profile.display_name|default:u.username }}</span></a>
