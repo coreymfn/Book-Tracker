@@ -23,12 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # SECRET_KEY = 'django-insecure-0mjqw75__2*w$aw4#2yuw8k09(e4xhrzk^i)f$n8t7^k%%+m(c'
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-local-dev-only")
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-local-development-key"
+)
 # SECURITY WARNING: don't run with debug turned on in production!
 
-# ALLOWED_HOSTS = []
+ALLOWED_HOSTS = []
 DEBUG = "RENDER" not in os.environ
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+# ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if render_hostname:
     ALLOWED_HOSTS.append(render_hostname)
@@ -81,8 +84,7 @@ WSGI_APPLICATION = 'booktracker.wsgi.application'
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,\
-        conn_health_checks=True
+        conn_max_age=600,
     )
 }
 
